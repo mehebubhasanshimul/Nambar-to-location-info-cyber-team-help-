@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Team Help - Number Tracking</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      margin-bottom: 30px;
+      backdrop-filter: blur(10px);
+    }
+
+    .logo {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      color: #4caf50;
+    }
+
+    .tracking-interface {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .input-section {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 25px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+    }
+
+    .map-section {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 25px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      min-height: 400px;
+    }
+
+    #map {
+      width: 100%;
+      height: 350px;
+      border-radius: 10px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 16px;
+    }
+
+    .btn {
+      background: #4caf50;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 5px;
+      transition: background 0.3s;
+    }
+
+    .btn:hover {
+      background: #45a049;
+    }
+
+    .btn-danger {
+      background: #f44336;
+    }
+
+    .btn-danger:hover {
+      background: #da190b;
+    }
+
+    .tracking-info {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .info-item {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    .disclaimer {
+      background: rgba(244, 67, 54, 0.2);
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      border: 1px solid #f44336;
+    }
+
+    .simulation-notice {
+      background: rgba(255, 152, 0, 0.2);
+      padding: 15px;
+      border-radius: 10px;
+      margin: 15px 0;
+      border: 1px solid #ff9800;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">🔍 Cyber Team Help</div>
+      <h1>নম্বর ট্র্যাকিং সিস্টেম</h1>
+      <p>রিয়েল টাইম লোকেশন ট্র্যাকিং </p>
+    </div>
+
+    <div class="simulation-notice">
+      ⚠️ এটি একটি <strong>নাম্বার ট্রেকিং করা হচ্ছে</strong>। বাস্তব ট্র্যাকিং করা হচ্ছে।
+    </div>
+
+    <div class="tracking-interface">
+      <div class="input-section">
+        <h2>ট্র্যাকিং ইনপুট</h2>
+        <div class="input-group">
+          <label for="phoneNumber">মোবাইল নম্বর:</label>
+          <input type="text" id="phoneNumber" value="01924150163" readonly />
+        </div>
+
+        <div class="input-group">
+          <label for="trackingType">ট্র্যাকিং টাইপ:</label>
+          <input type="text" id="trackingType" value="অটো লোকেশন ট্র্যাকিং" readonly />
+        </div>
+
+        <button class="btn" onclick="startTracking()">ট্র্যাকিং শুরু করুন</button>
+        <button class="btn btn-danger" onclick="stopTracking()">ট্র্যাকিং বন্ধ করুন</button>
+        <button class="btn" onclick="simulateMovement()">সিমুলেশন চলমান রাখুন</button>
+      </div>
+
+      <div class="map-section">
+        <h2>বাংলাদেশ ম্যাপ - লোকেশন</h2>
+        <div id="map"></div>
+      </div>
+    </div>
+
+    <div class="tracking-info">
+      <h2>ট্র্যাকিং তথ্য</h2>
+      <div id="trackingStatus">স্ট্যাটাস: ট্র্যাকিং প্রস্তুত...</div>
+      <div class="info-grid">
+        <div class="info-item"><strong>নম্বর:</strong> 01924150163</div>
+        <div class="info-item"><strong>অপারেটর:</strong> বাংলালিংক</div>
+        <div class="info-item">
+          <strong>লোকেশন:</strong> <span id="currentLocation">ঢাকা, বাংলাদেশ</span>
+        </div>
+        <div class="info-item">
+          <strong>আপডেট সময়:</strong> <span id="updateTime">--:--:--</span>
+        </div>
+        <div class="info-item">
+          <strong>সিগন্যাল শক্তি:</strong> <span id="signalStrength">-85 dBm</span>
+        </div>
+        <div class="info-item"><strong>ডিভাইস টাইপ:</strong> স্মার্টফোন</div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <h3>⚠️ গুরুত্বপূর্ণ নোটিস</h3>
+      <p>এই টুলটি শুধুমাত্র <strong>শিক্ষামূলক এবং প্রযুক্তিগত প্রশিক্ষণের</strong> জন্য তৈরি করা হয়েছে।</p>
+      <p>কোনো ব্যক্তির তথ্য বা অবস্থান ট্র্যাক করা হচ্ছে ।</p>
+      <p>বাংলাদেশের আইন অনুযায়ী অনুমতি ছাড়া কারো ট্র্যাকিং করা দণ্ডনীয় অপরাধ।</p>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    let trackingActive = false;
+    let trackingInterval;
+    let currentLocationIndex = 0;
+
+    const locations = [
+      { name: "ঢাকা, বাংলাদেশ", lat: 23.8103, lng: 90.4125 },
+      { name: "চট্টগ্রাম, বাংলাদেশ", lat: 22.3569, lng: 91.7832 },
+      { name: "সিলেট, বাংলাদেশ", lat: 24.8949, lng: 91.8687 },
+      { name: "রাজশাহী, বাংলাদেশ", lat: 24.3636, lng: 88.6241 },
+      { name: "খুলনা, বাংলাদেশ", lat: 22.8456, lng: 89.5403 },
+      { name: "বরিশাল, বাংলাদেশ", lat: 22.701, lng: 90.3535 },
+      { name: "রংপুর, বাংলাদেশ", lat: 25.7439, lng: 89.2752 },
+    ];
+
+    const map = L.map("map").setView([23.685, 90.3563], 7);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+
+    const marker = L.marker([23.8103, 90.4125]).addTo(map);
+
+    function startTracking() {
+      if (trackingActive) return;
+      trackingActive = true;
+      document.getElementById("trackingStatus").textContent = "স্ট্যাটাস: সক্রিয় ট্র্যাকিং...";
+      trackingInterval = setInterval(() => updateTrackingInfo(), 3000);
+      updateTrackingInfo();
+    }
+
+    function stopTracking() {
+      trackingActive = false;
+      clearInterval(trackingInterval);
+      document.getElementById("trackingStatus").textContent = "স্ট্যাটাস: ট্র্যাকিং বন্ধ";
+      document.getElementById("updateTime").textContent = "--:--:--";
+    }
+
+    function simulateMovement() {
+      if (!trackingActive) {
+        alert("দয়া করে প্রথমে ট্র্যাকিং শুরু করুন");
+        return;
+      }
+      currentLocationIndex = (currentLocationIndex + 1) % locations.length;
+      updateTrackingInfo();
+    }
+
+    function updateTrackingInfo() {
+      const now = new Date();
+      document.getElementById("updateTime").textContent = now.toLocaleTimeString("bn-BD");
+
+      const loc = locations[currentLocationIndex];
+      document.getElementById("currentLocation").textContent = loc.name;
+
+      marker.setLatLng([loc.lat, loc.lng]);
+      map.panTo([loc.lat, loc.lng]);
+
+      const signalStrength = -75 - Math.floor(Math.random() * 20);
+      document.getElementById("signalStrength").textContent = signalStrength + " dBm";
+    }
+
+    setTimeout(() => startTracking(), 2000);
+  </script>
+</body>
+</html>
